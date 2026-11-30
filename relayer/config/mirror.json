@@ -7,6 +7,11 @@
     { "kind": "binary", "event": "NBA-2611210030-TOR-DET-M", "contract": "GEMI-NBA-2611210030-TOR-DET-M-TOR" },
     { "kind": "binary", "event": "NBA-2611210030-TOR-DET-T", "contract": "GEMI-NBA-2611210030-TOR-DET-T-O215" },
     { "kind": "binary", "event": "NBA-2611210300-SAC-LAL-M", "contract": "GEMI-NBA-2611210300-SAC-LAL-M-LAL" },
-    { "kind": "binary", "event": "BTC2611202200", "contract": "GEMI-BTC2611202200-HI65000" }
+    { "kind": "binary", "event": "BTC2611202200", "contract": "GEMI-BTC2611202200-HI65000" },
+    { "kind": "multi", "event": "DEMNOM2028" },
+    { "kind": "multi", "event": "FED261211" },
+    { "kind": "multi", "event": "BESTAI26" },
+    { "kind": "multi", "event": "MLSCUP26" },
+    { "kind": "binary", "event": "AVENGERSDOOMSDAYRT", "contract": "GEMI-AVENGERSDOOMSDAYRT-ABOVE80" }
   ]
 }

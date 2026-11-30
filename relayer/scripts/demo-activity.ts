@@ -2,7 +2,10 @@
  * Generates realistic demo activity on the exchange: a handful of bot wallets
  * buy and sell in the live markets and open the curated pair pools.
  *
- *   npm run demo -w relayer -- --steps 40 --delay 1500 [--bots 5] [--hunch 0.35]
+ *   npm run demo -w relayer -- --steps 40 --delay 1500 [--bots 5] [--hunch 0.35] [--only DEMNOM2028,FED261211]
+ *
+ * --only limits trading to the markets mirrored from those Gemini events
+ * (comma-separated event tickers); by default every open market is fair game.
  *
  * How the bots behave, so the result looks like a market and not noise:
  * - Most buys lean toward Gemini: a bot buys the outcome whose pool odds are
@@ -56,6 +59,7 @@ const BOTS = Number(flag("bots") ?? 5);
 /** Share of buys that are opinions rather than gap-closing trades. */
 const HUNCH = Number(flag("hunch") ?? 0.35);
 const RELAYER = process.env.RELAYER_URL ?? "http://127.0.0.1:8787";
+const ONLY = new Set((flag("only") ?? "").split(",").filter(Boolean));
 
 const cfg = loadConfig();
 const connection = new Connection(cfg.rpcUrl, "confirmed");
@@ -74,6 +78,7 @@ interface MarketMeta {
   kind: string;
   title: string;
   outcomes: string[];
+  source: { eventTicker?: string };
   reference: { normalized: (number | null)[] } | null;
 }
 
@@ -234,7 +239,9 @@ async function main() {
   }
   let done = 0;
   for (let s = 0; s < STEPS; s++) {
-    const markets = await api<MarketMeta[]>("/markets");
+    const all = await api<MarketMeta[]>("/markets");
+    const markets = ONLY.size ? all.filter((m) => ONLY.has(m.source.eventTicker ?? "")) : all;
+    if (!markets.length) throw new Error(`no markets match --only ${[...ONLY].join(",")}`);
     const bot = bots[s % bots.length]!;
     try {
       const line = await step(bot, markets, config.usdcMint, config.poolFeeBps, config.sellFeeBps);
